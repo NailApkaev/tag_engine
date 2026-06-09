@@ -1,0 +1,88 @@
+"use client"
+
+import { useState, useEffect } from 'react'
+import { Tag, Page } from '@/types'
+// Импортируем логику из Сервиса
+import { getAllTags, getPagesWithTags, filterPages, getAvailableTags } from '@/services/searchEngine'
+// Импортируем UI компоненты
+import { ActiveTags } from '@/components/ActiveTags'
+import { TagsGrid } from '@/components/TagsGrid'
+import { ResultsList } from '@/components/ResultsList'
+
+export default function Home() {
+  // 1. Состояние (State)
+  const [allTags, setAllTags] = useState<Tag[]>([])
+  const [allPages, setAllPages] = useState<Page[]>([])
+  const [selectedTags, setSelectedTags] = useState<Tag[]>([])
+
+  // 2. Загрузка данных при старте (Effect)
+  useEffect(() => {
+    async function loadData() {
+      const [tags, pages] = await Promise.all([
+        getAllTags(),
+        getPagesWithTags()
+      ])
+      setAllTags(tags)
+      setAllPages(pages)
+    }
+    loadData()
+  }, [])
+
+  // 3. Обработчики (Handlers)
+  const toggleTag = (tag: Tag) => {
+    if (selectedTags.find(t => t.id === tag.id)) {
+      // Если уже выбран — убираем
+      setSelectedTags(prev => prev.filter(t => t.id !== tag.id))
+    } else {
+      // Если не выбран — добавляем
+      setSelectedTags(prev => [...prev, tag])
+    }
+  }
+
+  // 4. Вычисляемые значения (Derived Data)
+  // Используем функции логики из Сервиса
+  const filteredPages = filterPages(allPages, selectedTags)
+  const availableTags = getAvailableTags(allTags, filteredPages, selectedTags)
+
+  return (
+    <main className="min-h-screen bg-gray-50 flex flex-col items-center">
+      <div className="w-full max-w-4xl px-4 py-12">
+        
+        {/* Заголовок */}
+        <h1 className="text-4xl font-extrabold text-center text-gray-900 mb-4">
+          Что вы хотели бы найти?
+        </h1>
+
+        {/* Активные теги (Component) */}
+        <ActiveTags 
+          tags={selectedTags} 
+          onRemove={toggleTag} 
+          onReset={() => setSelectedTags([])} 
+        />
+
+        {/* Поле ввода (Визуал) */}
+        <div className="mb-12 relative">
+          <input
+            type="text"
+            placeholder="Начните вводить тег..."
+            className="w-full px-6 py-4 rounded-full border-2 border-gray-200 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-lg"
+          />
+          <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+            🔍
+          </div>
+        </div>
+
+        {/* Сетка доступных тегов (Component) */}
+        <TagsGrid 
+          tags={availableTags} 
+          onSelect={toggleTag} 
+          count={availableTags.length} 
+        />
+
+        {/* Результаты (Component) */}
+        <ResultsList pages={filteredPages} />
+
+      </div>
+    </main>
+  )
+}

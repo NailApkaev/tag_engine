@@ -1,262 +1,36 @@
-# Tag Engine
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
----
+## Getting Started
 
-# 1. Philosophy (Манифест)
+First, run the development server:
 
-Пользователь не фильтрует каталог.
-
-Пользователь исследует пространство вариантов, а система помогает ему постепенно сформировать запрос и прийти к наиболее подходящему результату.
-
-Цель продукта — уменьшить перегрузку выбором (Choice Overload).
-
-Вместо просмотра сотен объектов пользователь шаг за шагом уточняет свои предпочтения, а система показывает только те варианты, которые действительно соответствуют его интересам.
-
-**Tag Engine помогает не искать среди вариантов, а принимать решение.**
-
----
-
-# 2. Description
-
-Tag Engine — это система интерактивного выбора, которая помогает пользователям находить подходящие объекты через постепенное уточнение предпочтений с помощью тегов.
-
-Вместо просмотра больших каталогов пользователь начинает с пустого экрана и шаг за шагом сужает выбор, добавляя или выбирая теги.
-
-### Примеры ниш
-
-- Выбор фильма на вечер
-- Подбор книги
-- Выбор отеля
-
----
-
-# 3. MVP Scope
-
-Минимальная жизнеспособная версия для проверки гипотезы:
-
-> Поиск через сужение предпочтений лучше классического каталога.
-
-## 🟢 Core Features
-
-### Пустой холст (Empty Canvas)
-
-Стартовый экран содержит:
-
-- вопрос: **"Что вы хотели бы найти?"**
-- примеры поиска
-- поле ввода
-- популярные теги
-
-Примеры поиска:
-
-- Фильм про космос
-- Книга про животных
-
-Это помогает пользователю понять механику работы системы.
-
-Полный каталог не показывается, пока пользователь не начал поиск.
-
----
-
-### Управляемый словарь (Canonical Tags)
-
-Пользователь может вводить любые слова.
-
-Система работает только с каноническими тегами.
-
-Пример:
-
-```text
-space
-космос
-space travel
-
-↓
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-```text
-Космос
-```
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-Это защищает базу от дублей и хаоса.
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-**User words are not tags.**
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
----
+## Learn More
 
-### Контроль пользователя (User Control)
+To learn more about Next.js, take a look at the following resources:
 
-Система снижает страх экспериментов.
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-Пользователь всегда может:
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-- удалить любой выбранный тег;
-- отменить последний выбор (Undo);
-- вернуться к предыдущему состоянию поиска.
+## Deploy on Vercel
 
----
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-### Динамические теги (Dynamic Refinement)
-
-После каждого выбора мгновенно обновляются:
-
-- список результатов (Pages);
-- список доступных тегов.
-
-Правило:
-
-> Пользователь видит только те теги, которые способны уточнить текущую выборку.
-
----
-
-### Объяснимость системы (Explainability)
-
-Система прозрачно показывает последствия действий.
-
-#### Предиктивность
-
-При наведении на тег показывать:
-
-- сколько результатов останется;
-- либо сообщение: **"0 совпадений"**.
-
-#### Контекст результата
-
-Под каждым объектом отображается причина его появления:
-
-```text
-Подходит потому что:
-
-✓ Космос
-✓ Юмор
-✓ Путешествия
-```
-
-#### Подсказки при тупике
-
-Пример:
-
-```text
-Уберите тег "Космос", чтобы увидеть результаты.
-```
-
----
-
-### Защита от тупиков (Dead End Safety)
-
-Теги, которые дают 0 результатов в текущем контексте:
-
-- скрываются из визуального списка;
-- остаются доступны через поиск;
-- отображают предупреждение перед выбором.
-
----
-
-# 4. NEXT (Следующий этап)
-
-Улучшения UX после подтверждения гипотезы.
-
-## Smart Suggestions
-
-Показывать подсказки:
-
-```text
-Попробуйте уточнить:
-• Пришельцы
-• Будущее
-• Исследование
-```
-
-На основе частотности выбора пользователей.
-
----
-
-## Индикатор прогресса
-
-Эмоциональная обратная связь:
-
-```text
-🌍 Широкий выбор
-
-🎯 Уже близко
-
-✨ Почти нашли
-```
-
----
-
-## Популярные пути
-
-Показывать популярные комбинации тегов:
-
-```text
-Космос → Пришельцы
-Космос → Будущее
-```
-
----
-
-# 5. VISION (Долгосрочное развитие)
-
-## Compare Mode
-
-Режим сравнения объектов, когда результатов осталось мало.
-
----
-
-## Персонализация
-
-Рекомендательная система на основе истории действий пользователя.
-
----
-
-## SaaS
-
-White-label решение для сторонних проектов.
-
-**Tag Engine as a Service.**
-
----
-
-# 6. Success Metrics (Критерии успеха)
-
-MVP считается успешным, если:
-
-- пользователь интуитивно начинает использовать теги;
-- не нуждается в инструкции;
-- путь до результата занимает 2–5 уточнений;
-- пользователь быстро сужает выбор до 1–10 вариантов;
-- процесс воспринимается проще, чем просмотр каталога и использование фильтров.
-
----
-
-# 7. Tech Stack
-
-## Frontend
-
-- Next.js (App Router)
-- TypeScript
-- Tailwind CSS
-
----
-
-## Backend / Database
-
-- Supabase
-- PostgreSQL
-
----
-
-## Architecture
-
-Universal Page Model:
-
-> Один проект = одна узкая ниша.
-
-Примеры:
-
-- Movie Engine
-- Book Engine
-- Travel Engine
-
-Все используют один и тот же движок Tag Engine.
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
