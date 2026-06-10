@@ -1,4 +1,4 @@
-import { Page } from '@/types'
+import { Page } from '@/features/search/types'
 
 interface ResultsListProps {
   pages: Page[]

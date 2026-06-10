@@ -8,6 +8,8 @@ export interface Tag {
 export interface Page {
   id: string
   title: string
-  description: string
-  tags?: Tag[] // Вложенные теги
+  description: string | null
+  url?: string | null
+  image_url?: string | null
+  tags?: Tag[]
 }

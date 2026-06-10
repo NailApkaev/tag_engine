@@ -1,13 +1,14 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { Tag, Page } from '@/types'
+import { Tag, Page } from '@/features/search/types'
 // Импортируем логику из Сервиса
-import { getAllTags, getPagesWithTags, filterPages, getAvailableTags } from '@/services/searchEngine'
-// Импортируем UI компоненты
-import { ActiveTags } from '@/components/ActiveTags'
-import { TagsGrid } from '@/components/TagsGrid'
-import { ResultsList } from '@/components/ResultsList'
+import { getAllTags } from '@/features/search/services/tags.service'
+import { getPagesWithTags } from '@/features/search/services/pages.service'
+import { filterPages, getAvailableTags } from '@/features/search/services/search.service'
+import { ActiveTags } from '@/features/search/components/ActiveTags'
+import { TagsGrid } from '@/features/search/components/TagsGrid'
+import { ResultsList } from '@/features/search/components/ResultsList'
 
 export default function Home() {
   // 1. Состояние (State)

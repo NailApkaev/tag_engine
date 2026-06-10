@@ -1,4 +1,4 @@
-import { Tag } from '@/types'
+import { Tag } from '@/features/search/types'
 
 interface TagsGridProps {
   tags: Tag[]
