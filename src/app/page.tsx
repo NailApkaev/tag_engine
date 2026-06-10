@@ -9,12 +9,15 @@ import { filterPages, getAvailableTags } from '@/features/search/services/search
 import { ActiveTags } from '@/features/search/components/ActiveTags'
 import { TagsGrid } from '@/features/search/components/TagsGrid'
 import { ResultsList } from '@/features/search/components/ResultsList'
+import { searchTags } from '@/features/search/services/tagSearch.service'
+
 
 export default function Home() {
   // 1. Состояние (State)
   const [allTags, setAllTags] = useState<Tag[]>([])
   const [allPages, setAllPages] = useState<Page[]>([])
   const [selectedTags, setSelectedTags] = useState<Tag[]>([])
+  const [searchQuery, setSearchQuery] = useState('')
 
   // 2. Загрузка данных при старте (Effect)
   useEffect(() => {
@@ -37,6 +40,7 @@ export default function Home() {
     } else {
       // Если не выбран — добавляем
       setSelectedTags(prev => [...prev, tag])
+      setSearchQuery('')
     }
   }
 
@@ -44,27 +48,30 @@ export default function Home() {
   // Используем функции логики из Сервиса
   const filteredPages = filterPages(allPages, selectedTags)
   const availableTags = getAvailableTags(allTags, filteredPages, selectedTags)
+  const searchedTags = searchTags(allTags, searchQuery)
 
   return (
     <main className="min-h-screen bg-gray-50 flex flex-col items-center">
       <div className="w-full max-w-4xl px-4 py-12">
-        
+
         {/* Заголовок */}
         <h1 className="text-4xl font-extrabold text-center text-gray-900 mb-4">
           Что вы хотели бы найти?
         </h1>
 
         {/* Активные теги (Component) */}
-        <ActiveTags 
-          tags={selectedTags} 
-          onRemove={toggleTag} 
-          onReset={() => setSelectedTags([])} 
+        <ActiveTags
+          tags={selectedTags}
+          onRemove={toggleTag}
+          onReset={() => setSelectedTags([])}
         />
 
         {/* Поле ввода (Визуал) */}
         <div className="mb-12 relative">
           <input
             type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Начните вводить тег..."
             className="w-full px-6 py-4 rounded-full border-2 border-gray-200 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-lg"
           />
@@ -74,10 +81,18 @@ export default function Home() {
         </div>
 
         {/* Сетка доступных тегов (Component) */}
-        <TagsGrid 
-          tags={availableTags} 
-          onSelect={toggleTag} 
-          count={availableTags.length} 
+        <TagsGrid
+          tags={
+            searchQuery.trim()
+              ? searchedTags
+              : availableTags
+          }
+          onSelect={toggleTag}
+          count={
+            searchQuery.trim()
+              ? searchedTags.length
+              : availableTags.length
+          }
         />
 
         {/* Результаты (Component) */}
