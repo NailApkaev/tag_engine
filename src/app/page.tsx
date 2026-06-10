@@ -44,6 +44,10 @@ export default function Home() {
     }
   }
 
+  const undoLastTag = () => {
+    setSelectedTags(prev => prev.slice(0, -1))
+  }
+
   // 4. Вычисляемые значения (Derived Data)
   // Используем функции логики из Сервиса
   const filteredPages = filterPages(allPages, selectedTags)
@@ -64,6 +68,7 @@ export default function Home() {
           tags={selectedTags}
           onRemove={toggleTag}
           onReset={() => setSelectedTags([])}
+          onUndo={undoLastTag}
         />
 
         {/* Поле ввода (Визуал) */}
@@ -95,8 +100,25 @@ export default function Home() {
           }
         />
 
-        {/* Результаты (Component) */}
-        <ResultsList pages={filteredPages} />
+        {searchQuery.trim() && searchedTags.length === 0 && (
+          <div className="text-center py-6">
+            <p className="text-gray-500">
+              Тег "<span className="font-medium">{searchQuery}</span>" не найден
+            </p>
+
+            <p className="text-sm text-gray-400 mt-2">
+              Попробуйте другой вариант поиска
+            </p>
+          </div>
+        )}
+
+        {/* Результаты показываем только после начала поиска */}
+        {selectedTags.length > 0 && (
+          <ResultsList
+            pages={filteredPages}
+            selectedTags={selectedTags}
+          />
+        )}
 
       </div>
     </main>

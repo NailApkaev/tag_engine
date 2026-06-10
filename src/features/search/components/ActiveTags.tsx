@@ -4,9 +4,15 @@ interface ActiveTagsProps {
   tags: Tag[]
   onRemove: (tag: Tag) => void
   onReset: () => void
+  onUndo: () => void
 }
 
-export function ActiveTags({ tags, onRemove, onReset }: ActiveTagsProps) {
+export function ActiveTags({
+  tags,
+  onRemove,
+  onReset,
+  onUndo,
+}: ActiveTagsProps) {
   if (tags.length === 0) return null
 
   return (
@@ -21,12 +27,21 @@ export function ActiveTags({ tags, onRemove, onReset }: ActiveTagsProps) {
           <span className="text-lg leading-none">×</span>
         </button>
       ))}
-      <button
-        onClick={onReset}
-        className="px-4 py-2 text-gray-500 hover:text-red-500 transition-colors text-sm underline"
-      >
-        Сбросить
-      </button>
+      <div className="flex gap-3">
+        <button
+          onClick={onUndo}
+          className="px-4 py-2 text-gray-500 hover:text-blue-600 transition-colors text-sm underline"
+        >
+          ↶ Назад
+        </button>
+
+        <button
+          onClick={onReset}
+          className="px-4 py-2 text-gray-500 hover:text-red-500 transition-colors text-sm underline"
+        >
+          Сбросить
+        </button>
+      </div>
     </div>
   )
 }
