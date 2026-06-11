@@ -38,3 +38,14 @@ export function getAvailableTags(
     )
   })
 }
+
+export function getTagResultCount(
+  pages: Page[],
+  selectedTags: Tag[],
+  candidateTag: Tag
+): number {
+  const futureTags = [...selectedTags, candidateTag]
+
+  return filterPages(pages, futureTags).length
+}
+

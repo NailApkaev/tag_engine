@@ -5,7 +5,7 @@ import { Tag, Page } from '@/features/search/types'
 // Импортируем логику из Сервиса
 import { getAllTags } from '@/features/search/services/tags.service'
 import { getPagesWithTags } from '@/features/search/services/pages.service'
-import { filterPages, getAvailableTags } from '@/features/search/services/search.service'
+import { filterPages, getAvailableTags, getTagResultCount } from '@/features/search/services/search.service'
 import { ActiveTags } from '@/features/search/components/ActiveTags'
 import { TagsGrid } from '@/features/search/components/TagsGrid'
 import { ResultsList } from '@/features/search/components/ResultsList'
@@ -53,6 +53,13 @@ export default function Home() {
   const filteredPages = filterPages(allPages, selectedTags)
   const availableTags = getAvailableTags(allTags, filteredPages, selectedTags)
   const searchedTags = searchTags(allTags, searchQuery)
+  const getFutureCount = (tag: Tag) =>
+    getTagResultCount(
+      allPages,
+      selectedTags,
+      tag
+    )
+
 
   return (
     <main className="min-h-screen bg-gray-50 flex flex-col items-center">
@@ -98,6 +105,7 @@ export default function Home() {
               ? searchedTags.length
               : availableTags.length
           }
+          getCount={getFutureCount}
         />
 
         {searchQuery.trim() && searchedTags.length === 0 && (
