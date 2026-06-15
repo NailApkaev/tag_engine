@@ -90,6 +90,7 @@ export default function Home() {
     tag => !selectedTags.some(selectedTag => selectedTag.id === tag.id)
   )
   const deadEndSuggestion = getDeadEndSuggestion(allPages, selectedTags)
+  const hasStartedSearch = selectedTags.length > 0
   const exampleQueries = allTags
     .filter(tag => tag.is_popular)
     .slice(0, 3)
@@ -108,13 +109,23 @@ export default function Home() {
 
 
   return (
-    <main className="min-h-screen bg-gray-50 flex flex-col items-center">
-      <div className="w-full max-w-4xl px-4 py-12">
+    <main className="min-h-screen bg-[#f7f8fb]">
+      <div className="mx-auto flex w-full max-w-6xl flex-col px-4 py-6 sm:px-6 lg:px-8">
+        <header className="mb-8 flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <p className="text-sm font-semibold text-cyan-700">Tag Engine</p>
+            <h1 className="mt-1 text-2xl font-semibold text-slate-950 sm:text-3xl">
+              Что вы хотели бы найти?
+            </h1>
+          </div>
 
-        {/* Заголовок */}
-        <h1 className="text-4xl font-extrabold text-center text-gray-900 mb-4">
-          Что вы хотели бы найти?
-        </h1>
+          {hasStartedSearch && (
+            <div className="hidden rounded-lg border border-slate-200 bg-white px-4 py-3 text-right shadow-sm sm:block">
+              <p className="text-xs font-medium text-slate-400">Выбрано тегов</p>
+              <p className="text-2xl font-semibold text-slate-950">{selectedTags.length}</p>
+            </div>
+          )}
+        </header>
 
         {/* Активные теги (Component) */}
         <ActiveTags
@@ -125,7 +136,7 @@ export default function Home() {
         />
 
         {selectedTags.length === 0 && (
-          <div className="mb-6 flex flex-wrap justify-center gap-2">
+          <div className="mb-5 flex flex-wrap gap-2">
             {exampleQueries.map(example => (
               <button
                 key={example}
@@ -133,7 +144,7 @@ export default function Home() {
                   setSearchQuery(example)
                   setDeadEndTag(null)
                 }}
-                className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm transition-colors hover:border-blue-400 hover:text-blue-600"
+                className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition-colors hover:border-cyan-300 hover:text-cyan-700"
               >
                 {example}
               </button>
@@ -142,7 +153,7 @@ export default function Home() {
         )}
 
         {/* Поле ввода (Визуал) */}
-        <div className="mb-6 relative">
+        <div className="relative mb-6">
           <input
             type="text"
             value={searchQuery}
@@ -151,42 +162,41 @@ export default function Home() {
               setDeadEndTag(null)
             }}
             placeholder="Опишите, что хотите найти..."
-            className="w-full px-6 py-4 rounded-full border-2 border-gray-200 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-lg"
+            className="w-full rounded-lg border border-slate-200 bg-white px-5 py-4 text-base text-slate-950 shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100 sm:text-lg"
           />
-          <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400">
-            🔍
-          </div>
         </div>
 
         {deadEndTag && (
-          <div className="mb-8 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center">
-            <p className="text-sm font-medium text-red-700">
-              Тег &quot;{deadEndTag.name}&quot; даст 0 совпадений в текущем контексте.
-            </p>
-            <div className="mt-3 flex justify-center gap-3">
-              <button
-                onClick={() => selectTag(deadEndTag, true)}
-                className="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
-              >
-                Добавить все равно
-              </button>
-              <button
-                onClick={() => setDeadEndTag(null)}
-                className="rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-600 ring-1 ring-gray-200 transition-colors hover:text-gray-900"
-              >
-                Отмена
-              </button>
+          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm font-medium text-red-700">
+                Тег &quot;{deadEndTag.name}&quot; даст 0 совпадений в текущем контексте.
+              </p>
+              <div className="flex shrink-0 gap-2">
+                <button
+                  onClick={() => selectTag(deadEndTag, true)}
+                  className="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                >
+                  Добавить все равно
+                </button>
+                <button
+                  onClick={() => setDeadEndTag(null)}
+                  className="rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-600 ring-1 ring-gray-200 transition-colors hover:text-gray-900"
+                >
+                  Отмена
+                </button>
+              </div>
             </div>
           </div>
         )}
 
         {/* Сетка доступных тегов (Component) */}
         {isLoading ? (
-          <div className="mb-12 text-center text-sm text-gray-400">
+          <div className="mb-10 rounded-lg border border-slate-200 bg-white px-4 py-8 text-center text-sm font-medium text-slate-400 shadow-sm">
             Загружаем пространство вариантов...
           </div>
         ) : loadError ? (
-          <div className="mb-12 rounded-lg border border-red-200 bg-red-50 px-4 py-6 text-center">
+          <div className="mb-10 rounded-lg border border-red-200 bg-red-50 px-4 py-6 text-center">
             <p className="text-sm font-medium text-red-700">
               {loadError}
             </p>
@@ -195,7 +205,7 @@ export default function Home() {
             </p>
           </div>
         ) : allTags.length === 0 ? (
-          <div className="mb-12 rounded-lg border border-gray-200 bg-white px-4 py-6 text-center text-sm text-gray-500">
+          <div className="mb-10 rounded-lg border border-slate-200 bg-white px-4 py-8 text-center text-sm font-medium text-slate-500 shadow-sm">
             В базе пока нет канонических тегов.
           </div>
         ) : (
@@ -217,19 +227,19 @@ export default function Home() {
         )}
 
         {searchQuery.trim() && searchedTags.length === 0 && (
-          <div className="text-center py-6">
-            <p className="text-gray-500">
+          <div className="mb-10 rounded-lg border border-slate-200 bg-white px-4 py-8 text-center shadow-sm">
+            <p className="text-sm font-medium text-slate-600">
               Тег &quot;<span className="font-medium">{searchQuery}</span>&quot; не найден
             </p>
 
-            <p className="text-sm text-gray-400 mt-2">
+            <p className="mt-2 text-sm text-slate-400">
               Попробуйте другой вариант поиска
             </p>
           </div>
         )}
 
         {/* Результаты показываем только после начала поиска */}
-        {selectedTags.length > 0 && (
+        {hasStartedSearch && (
           <ResultsList
             pages={filteredPages}
             selectedTags={selectedTags}
