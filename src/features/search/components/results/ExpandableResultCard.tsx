@@ -49,6 +49,19 @@ export function ExpandableResultCard({ page, selectedTags }: ExpandableResultCar
             ))}
           </div>
         )}
+
+        {otherTags.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {otherTags.map(tag => (
+              <span
+                key={tag.id}
+                className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-500"
+              >
+                {tag.name}
+              </span>
+            ))}
+          </div>
+        )}
       </button>
 
       {/* Modal */}
