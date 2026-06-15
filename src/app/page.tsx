@@ -23,16 +23,21 @@ export default function Home() {
   const [selectedTags, setSelectedTags] = useState<Tag[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [deadEndTag, setDeadEndTag] = useState<Tag | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
   // 2. Загрузка данных при старте (Effect)
   useEffect(() => {
     async function loadData() {
-      const [tags, pages] = await Promise.all([
-        getAllTags(),
-        getPagesWithTags()
-      ])
-      setAllTags(tags)
-      setAllPages(pages)
+      try {
+        const [tags, pages] = await Promise.all([
+          getAllTags(),
+          getPagesWithTags()
+        ])
+        setAllTags(tags)
+        setAllPages(pages)
+      } finally {
+        setIsLoading(false)
+      }
     }
     loadData()
   }, [])
@@ -81,6 +86,11 @@ export default function Home() {
     .filter(tag => tag.is_popular)
     .slice(0, 3)
     .map(tag => tag.name)
+  const tagsGridTitle = searchQuery.trim()
+    ? 'Найденные канонические теги:'
+    : selectedTags.length > 0
+      ? 'Уточните поиск:'
+      : 'Популярные теги:'
   const getFutureCount = (tag: Tag) =>
     getTagResultCount(
       allPages,
@@ -163,21 +173,31 @@ export default function Home() {
         )}
 
         {/* Сетка доступных тегов (Component) */}
-        <TagsGrid
-          tags={
-            searchQuery.trim()
-              ? searchedTags
-              : availableTags
-          }
-          onSelect={selectTag}
-          count={
-            searchQuery.trim()
-              ? searchedTags.length
-              : availableTags.length
-          }
-          getCount={getFutureCount}
-          isSearchMode={Boolean(searchQuery.trim())}
-        />
+        {isLoading ? (
+          <div className="mb-12 text-center text-sm text-gray-400">
+            Загружаем пространство вариантов...
+          </div>
+        ) : allTags.length === 0 ? (
+          <div className="mb-12 rounded-lg border border-gray-200 bg-white px-4 py-6 text-center text-sm text-gray-500">
+            В базе пока нет канонических тегов.
+          </div>
+        ) : (
+          <TagsGrid
+            tags={
+              searchQuery.trim()
+                ? searchedTags
+                : availableTags
+            }
+            onSelect={selectTag}
+            count={
+              searchQuery.trim()
+                ? searchedTags.length
+                : availableTags.length
+            }
+            getCount={getFutureCount}
+            title={tagsGridTitle}
+          />
+        )}
 
         {searchQuery.trim() && searchedTags.length === 0 && (
           <div className="text-center py-6">
