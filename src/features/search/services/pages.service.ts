@@ -13,7 +13,7 @@ export async function getPagesWithTags(): Promise<Page[]> {
 
   if (error) {
     console.error('Ошибка загрузки страниц:', error)
-    return []
+    throw new Error('Не удалось загрузить страницы')
   }
 
   return data || []

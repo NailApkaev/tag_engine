@@ -24,6 +24,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('')
   const [deadEndTag, setDeadEndTag] = useState<Tag | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   // 2. Загрузка данных при старте (Effect)
   useEffect(() => {
@@ -35,6 +36,13 @@ export default function Home() {
         ])
         setAllTags(tags)
         setAllPages(pages)
+        setLoadError(null)
+      } catch (error) {
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : 'Не удалось загрузить данные'
+        )
       } finally {
         setIsLoading(false)
       }
@@ -176,6 +184,15 @@ export default function Home() {
         {isLoading ? (
           <div className="mb-12 text-center text-sm text-gray-400">
             Загружаем пространство вариантов...
+          </div>
+        ) : loadError ? (
+          <div className="mb-12 rounded-lg border border-red-200 bg-red-50 px-4 py-6 text-center">
+            <p className="text-sm font-medium text-red-700">
+              {loadError}
+            </p>
+            <p className="mt-2 text-xs text-red-500">
+              Проверьте переменные окружения и доступность таблиц Supabase.
+            </p>
           </div>
         ) : allTags.length === 0 ? (
           <div className="mb-12 rounded-lg border border-gray-200 bg-white px-4 py-6 text-center text-sm text-gray-500">

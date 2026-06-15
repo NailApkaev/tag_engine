@@ -9,7 +9,7 @@ export async function getAllTags(): Promise<Tag[]> {
 
   if (error) {
     console.error('Ошибка загрузки тегов:', error)
-    return []
+    throw new Error('Не удалось загрузить канонические теги')
   }
 
   return data || []
