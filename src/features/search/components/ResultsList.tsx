@@ -2,11 +2,16 @@ import { Page, Tag } from '@/features/search/types'
 interface ResultsListProps {
   pages: Page[]
   selectedTags: Tag[]
+  deadEndSuggestion: {
+    tag: Tag
+    resultCount: number
+  } | null
 }
 
 export function ResultsList({
   pages,
   selectedTags,
+  deadEndSuggestion,
 }: ResultsListProps) {
   return (
     <div>
@@ -95,14 +100,15 @@ export function ResultsList({
             По текущему набору тегов нет совпадений
           </p>
 
-          <p className="text-sm text-gray-500">
-            Попробуйте:
-          </p>
-
-          <ul className="text-sm text-gray-400 mt-2 space-y-1">
-            <li>• убрать последний добавленный тег</li>
-            <li>• или изменить набор тегов</li>
-          </ul>
+          {deadEndSuggestion ? (
+            <p className="text-sm text-gray-500">
+              Уберите тег &quot;{deadEndSuggestion.tag.name}&quot;, чтобы увидеть {deadEndSuggestion.resultCount} результатов.
+            </p>
+          ) : (
+            <p className="text-sm text-gray-500">
+              Попробуйте убрать последний добавленный тег или изменить набор тегов.
+            </p>
+          )}
 
         </div>
       )}

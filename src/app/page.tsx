@@ -5,12 +5,16 @@ import { Tag, Page } from '@/features/search/types'
 // Импортируем логику из Сервиса
 import { getAllTags } from '@/features/search/services/tags.service'
 import { getPagesWithTags } from '@/features/search/services/pages.service'
-import { filterPages, getAvailableTags, getTagResultCount } from '@/features/search/services/search.service'
+import {
+  filterPages,
+  getAvailableTags,
+  getDeadEndSuggestion,
+  getTagResultCount,
+} from '@/features/search/services/search.service'
 import { ActiveTags } from '@/features/search/components/ActiveTags'
 import { TagsGrid } from '@/features/search/components/TagsGrid'
 import { ResultsList } from '@/features/search/components/ResultsList'
 import { searchTags } from '@/features/search/services/tagSearch.service'
-
 
 export default function Home() {
   // 1. Состояние (State)
@@ -18,6 +22,7 @@ export default function Home() {
   const [allPages, setAllPages] = useState<Page[]>([])
   const [selectedTags, setSelectedTags] = useState<Tag[]>([])
   const [searchQuery, setSearchQuery] = useState('')
+  const [deadEndTag, setDeadEndTag] = useState<Tag | null>(null)
 
   // 2. Загрузка данных при старте (Effect)
   useEffect(() => {
@@ -33,26 +38,49 @@ export default function Home() {
   }, [])
 
   // 3. Обработчики (Handlers)
-  const toggleTag = (tag: Tag) => {
+  const removeTag = (tag: Tag) => {
+    setSelectedTags(prev => prev.filter(t => t.id !== tag.id))
+    setDeadEndTag(null)
+  }
+
+  const selectTag = (tag: Tag, force = false) => {
     if (selectedTags.find(t => t.id === tag.id)) {
-      // Если уже выбран — убираем
-      setSelectedTags(prev => prev.filter(t => t.id !== tag.id))
-    } else {
-      // Если не выбран — добавляем
-      setSelectedTags(prev => [...prev, tag])
-      setSearchQuery('')
+      removeTag(tag)
+      return
     }
+
+    if (!force && getTagResultCount(allPages, selectedTags, tag) === 0) {
+      setDeadEndTag(tag)
+      return
+    }
+
+    setSelectedTags(prev => [...prev, tag])
+    setSearchQuery('')
+    setDeadEndTag(null)
   }
 
   const undoLastTag = () => {
     setSelectedTags(prev => prev.slice(0, -1))
+    setDeadEndTag(null)
+  }
+
+  const resetSearch = () => {
+    setSelectedTags([])
+    setDeadEndTag(null)
   }
 
   // 4. Вычисляемые значения (Derived Data)
   // Используем функции логики из Сервиса
   const filteredPages = filterPages(allPages, selectedTags)
   const availableTags = getAvailableTags(allTags, filteredPages, selectedTags)
-  const searchedTags = searchTags(allTags, searchQuery)
+  const searchedTags = searchTags(allTags, searchQuery).filter(
+    tag => !selectedTags.some(selectedTag => selectedTag.id === tag.id)
+  )
+  const deadEndSuggestion = getDeadEndSuggestion(allPages, selectedTags)
+  const exampleQueries = allTags
+    .filter(tag => tag.is_popular)
+    .slice(0, 3)
+    .map(tag => tag.name)
   const getFutureCount = (tag: Tag) =>
     getTagResultCount(
       allPages,
@@ -73,24 +101,66 @@ export default function Home() {
         {/* Активные теги (Component) */}
         <ActiveTags
           tags={selectedTags}
-          onRemove={toggleTag}
-          onReset={() => setSelectedTags([])}
+          onRemove={removeTag}
+          onReset={resetSearch}
           onUndo={undoLastTag}
         />
 
+        {selectedTags.length === 0 && (
+          <div className="mb-6 flex flex-wrap justify-center gap-2">
+            {exampleQueries.map(example => (
+              <button
+                key={example}
+                onClick={() => {
+                  setSearchQuery(example)
+                  setDeadEndTag(null)
+                }}
+                className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm transition-colors hover:border-blue-400 hover:text-blue-600"
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Поле ввода (Визуал) */}
-        <div className="mb-12 relative">
+        <div className="mb-6 relative">
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Начните вводить тег..."
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setDeadEndTag(null)
+            }}
+            placeholder="Опишите, что хотите найти..."
             className="w-full px-6 py-4 rounded-full border-2 border-gray-200 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-lg"
           />
           <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400">
             🔍
           </div>
         </div>
+
+        {deadEndTag && (
+          <div className="mb-8 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center">
+            <p className="text-sm font-medium text-red-700">
+              Тег &quot;{deadEndTag.name}&quot; даст 0 совпадений в текущем контексте.
+            </p>
+            <div className="mt-3 flex justify-center gap-3">
+              <button
+                onClick={() => selectTag(deadEndTag, true)}
+                className="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+              >
+                Добавить все равно
+              </button>
+              <button
+                onClick={() => setDeadEndTag(null)}
+                className="rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-600 ring-1 ring-gray-200 transition-colors hover:text-gray-900"
+              >
+                Отмена
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Сетка доступных тегов (Component) */}
         <TagsGrid
@@ -99,19 +169,20 @@ export default function Home() {
               ? searchedTags
               : availableTags
           }
-          onSelect={toggleTag}
+          onSelect={selectTag}
           count={
             searchQuery.trim()
               ? searchedTags.length
               : availableTags.length
           }
           getCount={getFutureCount}
+          isSearchMode={Boolean(searchQuery.trim())}
         />
 
         {searchQuery.trim() && searchedTags.length === 0 && (
           <div className="text-center py-6">
             <p className="text-gray-500">
-              Тег "<span className="font-medium">{searchQuery}</span>" не найден
+              Тег &quot;<span className="font-medium">{searchQuery}</span>&quot; не найден
             </p>
 
             <p className="text-sm text-gray-400 mt-2">
@@ -125,6 +196,7 @@ export default function Home() {
           <ResultsList
             pages={filteredPages}
             selectedTags={selectedTags}
+            deadEndSuggestion={deadEndSuggestion}
           />
         )}
 

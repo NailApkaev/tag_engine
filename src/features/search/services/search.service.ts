@@ -1,6 +1,11 @@
 import { Tag, Page } from '@/features/search/types'
 
-// AND-фильтрация
+export interface DeadEndSuggestion {
+  tag: Tag
+  resultCount: number
+}
+
+// AND-фильтрация: результат должен содержать все выбранные канонические теги.
 export function filterPages(
   pages: Page[],
   selectedTags: Tag[]
@@ -16,7 +21,8 @@ export function filterPages(
   )
 }
 
-// Динамические теги
+// Динамические теги: в визуальном списке остаются только теги,
+// которые способны уточнить текущую выборку.
 export function getAvailableTags(
   allTags: Tag[],
   filteredPages: Page[],
@@ -44,8 +50,37 @@ export function getTagResultCount(
   selectedTags: Tag[],
   candidateTag: Tag
 ): number {
+  if (selectedTags.some(tag => tag.id === candidateTag.id)) {
+    return filterPages(pages, selectedTags).length
+  }
+
   const futureTags = [...selectedTags, candidateTag]
 
   return filterPages(pages, futureTags).length
 }
 
+export function getDeadEndSuggestion(
+  pages: Page[],
+  selectedTags: Tag[]
+): DeadEndSuggestion | null {
+  if (selectedTags.length === 0) {
+    return null
+  }
+
+  const suggestions = selectedTags
+    .map(tag => {
+      const resultCount = filterPages(
+        pages,
+        selectedTags.filter(selectedTag => selectedTag.id !== tag.id)
+      ).length
+
+      return {
+        tag,
+        resultCount,
+      }
+    })
+    .filter(suggestion => suggestion.resultCount > 0)
+    .sort((a, b) => b.resultCount - a.resultCount)
+
+  return suggestions[0] || null
+}

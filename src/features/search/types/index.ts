@@ -3,6 +3,7 @@ export interface Tag {
   name: string
   slug: string
   is_popular: boolean
+  aliases?: string[] | null
 }
 
 export interface Page {
