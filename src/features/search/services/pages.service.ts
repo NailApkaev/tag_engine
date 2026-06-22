@@ -8,6 +8,9 @@ export async function getPagesWithTags(): Promise<Page[]> {
       id,
       title,
       description,
+      content,
+      url,
+      image_url,
       tags (*)
     `)
 

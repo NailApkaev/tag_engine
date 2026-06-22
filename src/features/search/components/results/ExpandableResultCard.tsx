@@ -108,6 +108,14 @@ export function ExpandableResultCard({ page, selectedTags }: ExpandableResultCar
                   </p>
                 )}
 
+                {page.content && (
+                  <div className="mt-6 border-t border-slate-100 pt-6">
+                    <div className="text-sm leading-7 text-slate-700 whitespace-pre-line">
+                      {page.content}
+                    </div>
+                  </div>
+                )}
+
                 {matchedTags.length > 0 && (
                   <div className="mt-6">
                     <p className="text-sm font-semibold uppercase text-slate-400 mb-3">
@@ -151,7 +159,7 @@ export function ExpandableResultCard({ page, selectedTags }: ExpandableResultCar
                     rel="noopener noreferrer"
                     className="mt-6 inline-block px-4 py-2 bg-cyan-600 text-white font-medium rounded-lg hover:bg-cyan-700 transition-colors"
                   >
-                    Подробнее →
+                    Автор статьи →
                   </a>
                 )}
               </div>

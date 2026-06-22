@@ -1,4 +1,7 @@
+'use client'
+
 import { Page, Tag } from '@/features/search/types'
+import { useState } from 'react'
 
 interface FullResultCardProps {
   page: Page
@@ -6,6 +9,8 @@ interface FullResultCardProps {
 }
 
 export function FullResultCard({ page, selectedTags }: FullResultCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false)
+
   const matchedTags =
     page.tags?.filter(pageTag =>
       selectedTags.some(selectedTag => selectedTag.id === pageTag.id)
@@ -75,6 +80,24 @@ export function FullResultCard({ page, selectedTags }: FullResultCardProps) {
           </div>
         )}
 
+        {page.content && (
+          <button
+            type="button"
+            onClick={() => setIsExpanded((current) => !current)}
+            className="mt-4 text-sm font-medium text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300"
+          >
+            {isExpanded ? 'Скрыть' : 'Подробнее'}
+          </button>
+        )}
+
+        {isExpanded && page.content && (
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700">
+            <div className="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line">
+              {page.content}
+            </div>
+          </div>
+        )}
+
         {page.url && (
           <a
             href={page.url}
@@ -82,9 +105,10 @@ export function FullResultCard({ page, selectedTags }: FullResultCardProps) {
             rel="noopener noreferrer"
             className="mt-4 inline-block text-sm font-medium text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300"
           >
-            Подробнее →
+            Автор статьи →
           </a>
         )}
+
       </div>
     </article>
   )
