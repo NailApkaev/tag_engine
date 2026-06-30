@@ -1,6 +1,7 @@
 'use client'
 
 import { Page, Tag } from '@/features/search/types'
+import Image from 'next/image'
 import { useState } from 'react'
 
 interface ExpandableResultCardProps {
@@ -89,11 +90,14 @@ export function ExpandableResultCard({ page, selectedTags }: ExpandableResultCar
               {/* Modal body */}
               <div className="p-6">
                 {page.image_url && (
-                  <div className="mb-6 h-64 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-lg overflow-hidden">
-                    <img
+                  <div className="relative mb-6 h-64 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-lg overflow-hidden">
+                    <Image
                       src={page.image_url}
                       alt={page.title}
-                      className="w-full h-full object-cover"
+                      fill
+                      unoptimized
+                      sizes="(min-width: 640px) 42rem, 100vw"
+                      className="object-cover"
                     />
                   </div>
                 )}

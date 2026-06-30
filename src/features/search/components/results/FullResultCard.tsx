@@ -1,6 +1,7 @@
 'use client'
 
 import { Page, Tag } from '@/features/search/types'
+import Image from 'next/image'
 import { useState } from 'react'
 
 interface FullResultCardProps {
@@ -24,11 +25,14 @@ export function FullResultCard({ page, selectedTags }: FullResultCardProps) {
   return (
     <article className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden transition-shadow hover:shadow-md">
       {page.image_url && (
-        <div className="h-48 w-full bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-slate-700 dark:to-slate-600 overflow-hidden">
-          <img
+        <div className="relative h-48 w-full bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-slate-700 dark:to-slate-600 overflow-hidden">
+          <Image
             src={page.image_url}
             alt={page.title}
-            className="w-full h-full object-cover"
+            fill
+            unoptimized
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className="object-cover"
           />
         </div>
       )}

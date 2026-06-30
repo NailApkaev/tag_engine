@@ -43,7 +43,7 @@ export function BottomSheetLayout({ allTags, allPages }: BottomSheetLayoutProps)
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && searchedTags.length > 0) {
-      selectTag(searchedTags[0], true)
+      selectTag(searchedTags[0])
     }
   }
 
@@ -152,6 +152,29 @@ export function BottomSheetLayout({ allTags, allPages }: BottomSheetLayoutProps)
             {/* Selected tags */}
             <TagsPanel />
 
+            {deadEndTag && (
+              <div className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-300">
+                <p className="font-semibold">0 совпадений</p>
+                <p className="mt-1">
+                  Тег &quot;{deadEndTag.name}&quot; не оставит результатов с текущими условиями.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={() => selectTag(deadEndTag, true)}
+                    className="rounded-md bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700"
+                  >
+                    Добавить все равно
+                  </button>
+                  <button
+                    onClick={() => setDeadEndTag(null)}
+                    className="rounded-md bg-white dark:bg-slate-800 px-3 py-2 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30"
+                  >
+                    Отмена
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Available tags */}
             {searchQuery.trim() || selectedTags.length > 0 ? (
               <div className="pt-4">
@@ -165,7 +188,7 @@ export function BottomSheetLayout({ allTags, allPages }: BottomSheetLayoutProps)
                     return (
                       <button
                         key={tag.id}
-                        onClick={() => selectTag(tag, true)}
+                        onClick={() => selectTag(tag)}
                         className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                           isDeadEnd
                             ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30'

@@ -1,41 +1,11 @@
 "use client"
 
-import { LayoutProvider, useLayout } from '@/features/search/context/LayoutContext'
-import { SearchStateProvider } from '@/features/search/context/SearchStateContext'
+import { LayoutProvider } from '@/features/search/context/LayoutContext'
+import { SearchStateProvider, useSearchState } from '@/features/search/context/SearchStateContext'
 import { SplitScreenLayout } from '@/features/search/components/layouts/SplitScreenLayout'
-import { getAllTags } from '@/features/search/services/tags.service'
-import { getPagesWithTags } from '@/features/search/services/pages.service'
-import { useState, useEffect } from 'react'
-import { Tag, Page } from '@/features/search/types'
 
 function HomeContent() {
-  const [allTags, setAllTags] = useState<Tag[]>([])
-  const [allPages, setAllPages] = useState<Page[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
-
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const [tags, pages] = await Promise.all([
-          getAllTags(),
-          getPagesWithTags()
-        ])
-        setAllTags(tags)
-        setAllPages(pages)
-        setLoadError(null)
-      } catch (error) {
-        setLoadError(
-          error instanceof Error
-            ? error.message
-            : 'Не удалось загрузить данные'
-        )
-      } finally {
-        setIsLoading(false)
-      }
-    }
-    loadData()
-  }, [])
+  const { allTags, allPages, isLoading, loadError } = useSearchState()
 
   if (isLoading) {
     return (

@@ -41,7 +41,7 @@ export function SplitScreenLayout({ allTags, allPages }: SplitScreenLayoutProps)
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && searchedTags.length > 0) {
-      selectTag(searchedTags[0], true)
+      selectTag(searchedTags[0])
     }
   }
 
@@ -123,7 +123,7 @@ export function SplitScreenLayout({ allTags, allPages }: SplitScreenLayoutProps)
                 return (
                   <button
                     key={tag.id}
-                    onClick={() => selectTag(tag, true)}
+                    onClick={() => selectTag(tag)}
                     className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       isDeadEnd
                         ? 'bg-red-50 text-red-700 hover:bg-red-100'
@@ -142,6 +142,29 @@ export function SplitScreenLayout({ allTags, allPages }: SplitScreenLayoutProps)
             </div>
           </div>
         ) : null}
+
+        {deadEndTag && (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <p className="font-semibold">0 совпадений</p>
+            <p className="mt-1">
+              Тег &quot;{deadEndTag.name}&quot; не оставит результатов с текущими условиями.
+            </p>
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => selectTag(deadEndTag, true)}
+                className="rounded-md bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700"
+              >
+                Добавить все равно
+              </button>
+              <button
+                onClick={() => setDeadEndTag(null)}
+                className="rounded-md bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100"
+              >
+                Отмена
+              </button>
+            </div>
+          </div>
+        )}
       </aside>
 
       {/* Right content */}
