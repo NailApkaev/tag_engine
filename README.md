@@ -31,6 +31,7 @@ SQL для Supabase:
 
 - [supabase/schema.sql](./supabase/schema.sql) - таблицы, индексы и read-only RLS policies;
 - [supabase/seed.sql](./supabase/seed.sql) - демо-данные для проверки механики.
+- [supabase/seed.recipes.sql](./supabase/seed.recipes.sql) - стартовые данные для сценария "что приготовить".
 
 ## Setup
 
